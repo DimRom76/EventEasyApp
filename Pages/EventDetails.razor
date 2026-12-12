@@ -1,0 +1,88 @@
+@page "/event/{Id:int}"
+
+@inject EventService EventService
+
+<h3>@CurrentEvent?.Name</h3>
+
+@if (CurrentEvent != null)
+{
+    <p>
+        <strong>Date:</strong>
+        @CurrentEvent.Date.ToShortDateString()
+    </p>
+
+    <p>
+        <strong>Location:</strong>
+        @CurrentEvent.Location
+    </p>
+
+    <a class="btn btn-success"
+    href="/event/new-attendee/@CurrentEvent.Id">
+        Register Attendee
+    </a>
+
+    <hr />
+
+    <h4>Registered Attendees</h4>
+
+    @if (EventRegistrations.Any())
+    {
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Attended</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var attendee in EventRegistrations)
+                {
+                    <tr>
+                        <td>@attendee.FullName</td>
+                        <td>@attendee.Email</td>
+                        <td>
+                            <InputCheckbox
+                                @bind-Value="attendee.HasAttended" />
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <div class="alert alert-info">
+            Registered: @EventRegistrations.Count
+
+            <br />
+
+            Attended:
+            @EventRegistrations.Count(a => a.HasAttended)
+        </div>
+    }
+    else
+    {
+        <p>No registrations yet.</p>
+    }
+}
+@code {
+    [Parameter]
+    public int Id { get; set; }
+
+    private Event? CurrentEvent;
+
+    private List<EventRegistration> EventRegistrations = new();
+
+    protected override void OnParametersSet()
+    {
+        CurrentEvent = EventService.Events
+            .FirstOrDefault(e => e.Id == Id);
+
+        if (CurrentEvent != null)
+        {
+            EventRegistrations = EventService.Registrations
+                .Where(r => r.EventId == CurrentEvent.Id)
+                .ToList();
+        }
+    }
+}

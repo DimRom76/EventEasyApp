@@ -1,0 +1,50 @@
+@page "/event/new"
+
+@inject EventService EventService
+@inject NavigationManager Navigation
+
+<PageTitle>Create Event</PageTitle>
+
+<h3>Create Event</h3>
+
+<div class="mb-3">
+    <label class="form-label">Event Name</label>
+    <input class="form-control"
+           @bind="NewEvent.Name" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Date</label>
+    <input class="form-control"
+           type="date"
+           @bind="NewEvent.Date" />
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Location</label>
+    <input class="form-control"
+           @bind="NewEvent.Location" />
+</div>
+
+<button class="btn btn-primary"
+        @onclick="CreateNewEvent">
+    Create Event
+</button>
+
+@code {
+    private Event NewEvent = new()
+    {
+        Date = DateTime.Today
+    };
+
+    private void CreateNewEvent()
+    {
+        NewEvent.Id = EventService.Events.Any()
+            ? EventService.Events.Max(e => e.Id) + 1
+            : 1;
+
+        EventService.Events.Add(NewEvent);
+
+        Navigation.NavigateTo($"/event/{NewEvent.Id}");
+    }
+}
